@@ -1,0 +1,1679 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vertriebspartner</title>
+  <style>
+    :root{
+      --bg:#f4f8ff;
+      --panel:#ffffff;
+      --text:#0b1b33;
+      --muted:#51627a;
+      --line:rgba(11,27,51,.14);
+      --shadow:0 10px 28px rgba(11,27,51,.10);
+      --radius:18px;
+      --pad:18px;
+
+      --pf-main:#2563eb;
+      --pf-soft:rgba(37,99,235,.14);
+      --pf-soft2:rgba(37,99,235,.08);
+
+      --ok:rgba(16,185,129,.16);
+      --warn:rgba(245,158,11,.16);
+      --bad:rgba(244,63,94,.16);
+    }
+
+    body[data-partner="fonds_finanz"]{ --pf-main:#2563eb; --pf-soft:rgba(37,99,235,.14); --pf-soft2:rgba(37,99,235,.08); }
+    body[data-partner="demv"]{        --pf-main:#059669; --pf-soft:rgba(5,150,105,.14);  --pf-soft2:rgba(5,150,105,.08); }
+    body[data-partner="taures"]{      --pf-main:#7c3aed; --pf-soft:rgba(124,58,237,.14); --pf-soft2:rgba(124,58,237,.08); }
+    body[data-partner="tvd"]{         --pf-main:#ea580c; --pf-soft:rgba(234,88,12,.14);  --pf-soft2:rgba(234,88,12,.08); }
+    body[data-partner="wir_finanz"]{  --pf-main:#0ea5e9; --pf-soft:rgba(14,165,233,.14); --pf-soft2:rgba(14,165,233,.08); }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 15% 10%, var(--pf-soft), transparent 55%),
+        radial-gradient(1200px 800px at 85% 85%, var(--pf-soft2), transparent 55%),
+        linear-gradient(180deg, #eef6ff, var(--bg));
+    }
+
+    header{
+      padding:18px 22px 10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-size:20px; font-weight:900;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:5px 10px; border-radius:999px;
+      background:var(--pf-soft2);
+      border:1px solid color-mix(in srgb, var(--pf-main) 35%, transparent);
+      color:var(--pf-main); font-size:12px; font-weight:800;
+    }
+
+    .topActions{
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+    }
+
+    button,input,select,textarea{font:inherit}
+    button{
+      border:1px solid color-mix(in srgb, var(--pf-main) 25%, var(--line));
+      background:#fff;
+      color:var(--text);
+      border-radius:12px;
+      padding:9px 12px;
+      box-shadow:0 6px 16px rgba(11,27,51,.06);
+      cursor:pointer;
+    }
+    button.primary{
+      background:var(--pf-main);
+      color:#fff;
+      border-color:color-mix(in srgb, var(--pf-main) 70%, #000);
+      font-weight:800;
+    }
+    button.ghost{background:transparent; box-shadow:none}
+    button.danger{border-color:rgba(244,63,94,.45); color:#be123c}
+    button:disabled{opacity:.55; cursor:not-allowed}
+
+    .container{
+      display:grid;
+      grid-template-columns: 460px 1fr;
+      gap:18px;
+      padding:0 22px 22px;
+    }
+
+    .card{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:var(--pad);
+    }
+
+    .h2{
+      font-size:16px;
+      font-weight:900;
+      margin:0 0 10px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .small{font-size:12px; color:var(--muted)}
+    .divider{height:1px; background:var(--line); margin:14px 0}
+
+    .partnerTabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .tab{
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      cursor:pointer;
+      font-weight:800;
+      font-size:13px;
+    }
+    .tab.active{
+      background:var(--pf-soft2);
+      color:var(--pf-main);
+      border-color:color-mix(in srgb, var(--pf-main) 45%, var(--line));
+    }
+
+    .selectWide{
+      width:100%;
+      padding:10px;
+      border-radius:12px;
+      border:1px solid var(--line);
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:120px;
+      flex:1 1 180px;
+    }
+    .field.w2{ flex: 0 0 calc(16.666% - 10px); min-width:110px; }
+    .field.w3{ flex: 0 0 calc(25% - 10px); min-width:150px; }
+    .field.w4{ flex: 0 0 calc(33.333% - 10px); min-width:180px; }
+    .field.w6{ flex: 0 0 calc(50% - 10px); min-width:220px; }
+    .field.w12{ flex: 0 0 100%; min-width:100%; }
+
+    label{font-size:12px; color:var(--muted); font-weight:800}
+    input,select,textarea{
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--text);
+      border-radius:12px;
+      padding:10px;
+      outline:none;
+    }
+    textarea{min-height:86px; resize:vertical}
+    input:focus,select:focus,textarea:focus{
+      border-color:color-mix(in srgb, var(--pf-main) 45%, var(--line));
+      box-shadow:0 0 0 4px var(--pf-soft2);
+    }
+
+    .chipRow{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      font-size:12px;
+    }
+    .chip.ok{background:var(--ok)}
+    .chip.warn{background:var(--warn)}
+    .chip.bad{background:var(--bad)}
+    .chip.antrag{
+      background:var(--ok);
+      border-color:color-mix(in srgb, #10b981 45%, var(--line));
+      color:#047857;
+      font-weight:800;
+    }
+    .chip.rva{
+      background:var(--warn);
+      border-color:color-mix(in srgb, #f59e0b 45%, var(--line));
+      color:#b45309;
+      font-weight:800;
+    }
+    .chip.overdue{
+      background:var(--bad);
+      border-color:color-mix(in srgb, #f43f5e 45%, var(--line));
+      color:#be123c;
+      font-weight:800;
+    }
+
+    .iconBtn{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      text-decoration:none;
+      color:inherit;
+      font-weight:800;
+      font-size:12px;
+      cursor:pointer;
+    }
+
+    .stammdatenBox{
+      border:1px solid color-mix(in srgb, var(--pf-main) 26%, var(--line));
+      background:linear-gradient(180deg, var(--pf-soft2), rgba(255,255,255,.94));
+      border-radius:16px;
+      padding:14px;
+      margin:8px 0 14px;
+      box-shadow:0 10px 22px rgba(11,27,51,.06);
+    }
+    .stammdatenTitle{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .stammdatenTitle .tag{
+      font-size:11px;
+      font-weight:900;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:var(--pf-main);
+      background:var(--pf-soft);
+      border:1px solid color-mix(in srgb, var(--pf-main) 35%, transparent);
+      padding:5px 10px;
+      border-radius:999px;
+    }
+
+    .rightTop{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .filters{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .filters label{
+      display:flex; gap:6px; align-items:center;
+      font-size:12px; font-weight:800; color:var(--muted);
+    }
+
+    .searchBar{
+      display:flex; gap:10px; align-items:center; width:100%;
+    }
+    .searchBar input{
+      width:100%;
+      border-radius:999px;
+      padding:10px 14px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 10px;
+      border-radius:999px;
+      background:var(--pf-soft2);
+      border:1px solid color-mix(in srgb, var(--pf-main) 35%, transparent);
+      color:var(--pf-main);
+      font-weight:900;
+      font-size:12px;
+    }
+
+    table{width:100%; border-collapse:collapse}
+    th,td{border-bottom:1px solid var(--line); padding:8px; font-size:12px; text-align:left}
+    th{color:var(--muted); font-weight:900}
+
+    .yearCompact th,.yearCompact td{padding:6px 8px; font-size:12px}
+
+    @media print{
+      header,.no-print{display:none !important}
+      body{background:#fff}
+      .container{grid-template-columns:1fr; padding:0}
+      .card{box-shadow:none; border:1px solid #ddd}
+    }
+  </style>
+</head>
+<body data-partner="fonds_finanz">
+<header class="no-print">
+  <div class="brand">
+    Vertriebspartner <span class="pill" id="statusPill">bereit</span>
+  </div>
+
+  <div class="topActions">
+    <button class="primary" id="btnSaveTop">Speichern</button>
+    <button id="btnPrintTop">Drucken</button>
+    <button id="btnAddCustomFieldTop">Neue Felder erstellen</button>
+    <button class="danger" id="btnDeleteFieldTop">Feld löschen</button>
+    <button id="btnFocusFollowUpsTop">Wiedervorlage</button>
+    <button id="btnFocusVollTop">Vollproduktion</button>
+    <button id="btnFocusBeihilfeTop">Beihilfeproduktion</button>
+    <button id="btnFocusZusatzTop">Zusatzproduktion</button>
+    <button id="btnFocusBkvTop">bKV</button>
+  </div>
+</header>
+
+<div class="container">
+  <aside class="card">
+    <div class="h2">Partner <span class="badge" id="activePartnerBadge">Fonds Finanz</span></div>
+    <div class="small">Partner-Farben, breite Felder, Export/Import, Kontakte inkl. Wiedervorlage.</div>
+
+    <div class="partnerTabs no-print" id="partnerTabs"></div>
+
+    <div class="divider"></div>
+
+    <div class="small"><strong>Reiter / Datensatz</strong></div>
+    <select class="selectWide no-print" id="recordSelect"></select>
+
+    <div class="row no-print" style="margin-top:10px">
+      <button id="btnNewRecord" class="ghost">+ Neuer Reiter</button>
+      <button id="btnDeleteRecord" class="danger ghost">Reiter löschen</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="chipRow">
+      <span class="chip" id="chipFavorite">★ Favorit: <strong id="favText">Nein</strong></span>
+      <span class="chip" id="chipAmpel">Ampel: <strong id="ampelText">—</strong></span>
+    </div>
+
+    <div class="row no-print" style="margin-top:10px">
+      <a class="iconBtn" id="btnCopyAddress" href="javascript:void(0)">📍 Adresse kopieren</a>
+      <a class="iconBtn" id="btnCopyPhone" href="javascript:void(0)">📞 Tel/Mobil kopieren</a>
+      <a class="iconBtn" id="btnCall" href="javascript:void(0)">☎️ Anrufen</a>
+      <a class="iconBtn" id="btnMail" href="javascript:void(0)">✉️ E-Mail</a>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row no-print" style="margin-top:10px">
+      <div class="field w6">
+        <button class="ghost" id="btnExport">Export (JSON)</button>
+      </div>
+      <div class="field w6">
+        <label>Import (JSON)</label>
+        <input type="file" id="importFile" accept="application/json" />
+      </div>
+    </div>
+
+    <div class="row no-print" style="margin-top:10px">
+      <div class="field w12">
+        <label>Eigene Rollen als Standard hinzufügen (optional)</label>
+        <div class="row">
+          <div class="field w6"><input id="roleNewInput" placeholder="z. B. Key Account" /></div>
+          <div class="field w6"><button class="ghost" id="btnAddRole">Rolle hinzufügen</button></div>
+        </div>
+        <div class="small" id="roleCustomInfo"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="card">
+    <div class="rightTop no-print">
+      <div style="flex:1 1 520px; min-width:320px;">
+        <div class="searchBar">
+          <span class="badge">Suche</span>
+          <input id="q" placeholder="Name, Firma, E-Mail, Mobil/Telefon, Adresse, MAK …, Anlass, Notiz, WV …" />
+          <button class="ghost" id="btnClearQ">✕</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label><input type="checkbox" id="chkAllPartners"> über alle Partner</label>
+        <label><input type="checkbox" id="chkOnlyOpen"> nur offene Wiedervorlagen</label>
+        <label><input type="checkbox" id="chkOnlyYear"> nur Jahr</label>
+        <label><input type="checkbox" id="chkOnlyAntrag"> nur Antrag</label>
+        <label><input type="checkbox" id="chkOnlyRva"> nur RVA</label>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="h2">Übersicht</div>
+    <div class="small">Offene Wiedervorlagen stammen aus den Kontakten.</div>
+
+    <div class="divider"></div>
+
+    <div class="row">
+      <div class="field w12">
+        <div class="h2" style="margin-bottom:6px;">Offene Wiedervorlagen <span class="badge" id="openCount">0</span></div>
+        <div id="openList" class="small">—</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row">
+      <div class="field w12">
+        <div class="h2" style="margin-bottom:8px;">Jahresauswertung (Monat)</div>
+        <div class="row no-print" style="margin-bottom:8px; align-items:center;">
+          <div class="field w6">
+            <label>Jahr</label>
+            <select id="yearSelect"></select>
+          </div>
+          <div class="field w6" style="display:flex; gap:8px; flex-direction:row; align-items:flex-end; justify-content:flex-end;">
+            <button class="ghost" id="btnYearCsv">CSV Export</button>
+            <button class="ghost" id="btnYearPrint">Drucken</button>
+          </div>
+        </div>
+
+        <div class="yearCompact">
+          <table id="yearTable"></table>
+          <div class="small" style="margin-top:8px;">
+            Logik: Jahreswerte (Produktion/Ziele) werden gleichmäßig auf 12 Monate verteilt.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="h2">Trefferliste <span class="badge" id="hitBadge">0 Treffer</span></div>
+    <div class="no-print">
+      <button class="ghost" id="btnToggleHits">Trefferliste</button>
+      <div id="hitsCard" class="card" style="margin-top:10px; box-shadow:none; display:none;"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="h2">Bearbeiten</div>
+    <div id="form"></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "vp_db_v2";
+
+  const PARTNERS = [
+    { key:"fonds_finanz", name:"Fonds Finanz", hasMak:true, roleType:"fonds" },
+    { key:"demv", name:"DEMV", hasMak:true, roleType:"fonds" },
+    { key:"taures", name:"Taures", hasMak:false, roleType:"account" },
+    { key:"tvd", name:"TVD", hasMak:false, roleType:"account" },
+    { key:"wir_finanz", name:"WIR-Finanz", hasMak:false, roleType:"account" }
+  ];
+
+  const ROLE_DROPDOWN_FONDS = [
+    "Regionaldirektor",
+    "RDPartner",
+    "DirektPartner",
+    "StrukturPartner",
+    "Leiter Direkt",
+    "Bank",
+    "Marketing",
+    "Bereichsleiter Vertrieb",
+    "Leiter dezentraler Vertrieb",
+    "Leiter Struktur"
+  ];
+  const ROLE_DROPDOWN_ACCOUNT = ["Account","Leiter","Bereichsleiter"];
+
+  const ADDRESS_BOOK = {
+    "Fonds Finanz Maklerservice GmbH": {
+      strasse: "Riesstraße 25",
+      plz: "80992",
+      ort: "München",
+      land: "DE",
+      telefon: ""
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const uid = () => Math.random().toString(36).slice(2,10) + "-" + Date.now().toString(36);
+  const safeJSONParse = (s,fallback)=>{ try{return JSON.parse(s);}catch{return fallback;} };
+
+  function todayISO(){
+    const d = new Date();
+    const pad = (n)=> String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+  function currentYear(){ return new Date().getFullYear(); }
+  function yearFromISO(iso){
+    if(!iso || typeof iso !== "string") return null;
+    const m = iso.match(/^(\d{4})-/);
+    return m ? parseInt(m[1],10) : null;
+  }
+  function moneyParse(v){
+    if(v === null || v === undefined) return 0;
+    const s = String(v).replace(/\./g,"").replace(",",".").replace(/[^\d.-]/g,"").trim();
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function moneyFmt(n){
+    const v = Number.isFinite(n) ? n : 0;
+    return v.toLocaleString("de-DE", { minimumFractionDigits:0, maximumFractionDigits:0 });
+  }
+  function escapeHtml(s){
+    return String(s ?? "").replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[m]));
+  }
+
+  function applyAddressAutofill(rec){
+    const key = (rec.firma || "").trim();
+    const hit = ADDRESS_BOOK[key];
+    if(!hit) return false;
+    rec.strasse = rec.strasse || hit.strasse || "";
+    rec.plz     = rec.plz || hit.plz || "";
+    rec.ort     = rec.ort || hit.ort || "";
+    rec.land    = rec.land || hit.land || "DE";
+    rec.telefon = rec.telefon || hit.telefon || "";
+    return true;
+  }
+
+  function baseRecord(partner){
+    const rec = {
+      id: uid(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+
+      favorit:false,
+      onlineAbschluss:false,
+      optin:false,
+
+      makNummer:"",
+      partnerNummer:"",
+      datum: todayISO(),
+
+      rolle:"",
+      rolleFrei:"",
+
+      name:"",
+      firma:"",
+      email:"",
+      mobil:"",
+      telefon:"",
+      strasse:"",
+      plz:"",
+      ort:"",
+      land:"DE",
+
+      prodVoll:"", zielVoll:"",
+      prodBeihilfe:"", zielBeihilfe:"",
+      prodZusatz:"", zielZusatz:"",
+      prodBkv:"", zielBkv:"",
+
+      gesamtZiel:"", gesamtIst:"",
+      vollZiel:"", vollIst:"",
+      beihilfeZiel:"", beihilfeIst:"",
+      zusatzZiel:"", zusatzIst:"",
+      pflegeZiel:"", pflegeIst:"",
+      bkvZiel:"", bkvIst:"",
+      reiseZiel:"", reiseIst:"",
+
+      freiesFeld:"",
+
+      kontakte: [
+        {
+          id: uid(),
+          datum: todayISO(),
+          anlass:"",
+          notiz:"",
+          followUpDatum:"",
+          followUpThema:"",
+          followUpErledigt:false,
+          antrag:false,
+          rva:false
+        }
+      ],
+
+      custom: {}
+    };
+    if(!partner.hasMak) rec.makNummer = undefined;
+    return rec;
+  }
+
+  function defaultState(){
+    const partners = {};
+    for(const p of PARTNERS){
+      partners[p.key] = {
+        customFields: [],
+        roleCustom: [],
+        records: [ baseRecord(p) ],
+        activeRecordId: null
+      };
+      partners[p.key].activeRecordId = partners[p.key].records[0].id;
+    }
+    return {
+      version: 1,
+      ui: {
+        activePartnerKey: PARTNERS[0].key,
+        q: "",
+        allPartners: false,
+        onlyOpen: false,
+        onlyYear: false,
+        onlyAntrag: false,
+        onlyRva: false,
+        year: currentYear()
+      },
+      partners
+    };
+  }
+
+  let db = null;
+
+  function loadDB(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    db = raw ? safeJSONParse(raw, defaultState()) : defaultState();
+
+    for(const p of PARTNERS){
+      if(!db.partners[p.key]) db.partners[p.key] = { customFields:[], roleCustom:[], records:[], activeRecordId:null };
+      const ps = db.partners[p.key];
+      ps.customFields ||= [];
+      ps.roleCustom ||= [];
+      ps.records ||= [];
+      if(ps.records.length === 0) ps.records.push(baseRecord(p));
+      if(!ps.activeRecordId) ps.activeRecordId = ps.records[0].id;
+
+      for(const r of ps.records){
+        r.custom ||= {};
+        r.kontakte ||= [];
+        if(!Array.isArray(r.kontakte) || r.kontakte.length === 0){
+          r.kontakte = [{
+            id: uid(),
+            datum: todayISO(),
+            anlass:"",
+            notiz:"",
+            followUpDatum:"",
+            followUpThema:"",
+            followUpErledigt:false,
+            antrag:false,
+            rva:false
+          }];
+        }
+        for(const k of r.kontakte){
+          k.antrag ??= false;
+          k.rva ??= false;
+        }
+
+        r.updatedAt ||= r.createdAt || new Date().toISOString();
+        r.telefon ??= ""; r.mobil ??= "";
+        r.strasse ??= ""; r.plz ??= ""; r.ort ??= ""; r.land ??= "DE";
+        r.rolleFrei ??= "";
+        r.favorit ??= false;
+        r.onlineAbschluss ??= false;
+        r.optin ??= false;
+
+        r.gesamtZiel ??= ""; r.gesamtIst ??= "";
+        r.vollZiel ??= ""; r.vollIst ??= "";
+        r.beihilfeZiel ??= ""; r.beihilfeIst ??= "";
+        r.zusatzZiel ??= ""; r.zusatzIst ??= "";
+        r.pflegeZiel ??= ""; r.pflegeIst ??= "";
+        r.bkvZiel ??= ""; r.bkvIst ??= "";
+        r.reiseZiel ??= ""; r.reiseIst ??= "";
+
+        r.prodVoll ??= ""; r.zielVoll ??= "";
+        r.prodBeihilfe ??= ""; r.zielBeihilfe ??= "";
+        r.prodZusatz ??= ""; r.zielZusatz ??= "";
+        r.prodBkv ??= ""; r.zielBkv ??= "";
+
+        if(!p.hasMak) r.makNummer = undefined;
+        r.partnerNummer ??= "";
+        r.datum ??= todayISO();
+      }
+    }
+
+    db.ui ||= {};
+    db.ui.activePartnerKey ||= PARTNERS[0].key;
+    db.ui.q ||= "";
+    db.ui.allPartners ||= false;
+    db.ui.onlyOpen ||= false;
+    db.ui.onlyYear ||= false;
+    db.ui.onlyAntrag ||= false;
+    db.ui.onlyRva ||= false;
+    db.ui.year ||= currentYear();
+  }
+
+  function saveDB(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  }
+
+  function setStatus(text){
+    $("statusPill").textContent = text;
+  }
+
+  function touch(rec){
+    rec.updatedAt = new Date().toISOString();
+    saveDB();
+    setStatus("gespeichert");
+    setTimeout(()=> setStatus("bereit"), 700);
+  }
+
+  function getActivePartner(){
+    return PARTNERS.find(p => p.key === db.ui.activePartnerKey) || PARTNERS[0];
+  }
+  function getPartnerState(key){
+    return db.partners[key];
+  }
+  function getActiveRecord(){
+    const p = getActivePartner();
+    const ps = getPartnerState(p.key);
+    const r = ps.records.find(x => x.id === ps.activeRecordId) || ps.records[0];
+    ps.activeRecordId = r.id;
+    return r;
+  }
+
+  function inputField({ id, label, type="text", value="", placeholder="", span="w4", attrs={} }){
+    const wrap = document.createElement("div");
+    wrap.className = `field ${span}`;
+    const lab = document.createElement("label");
+    lab.textContent = label;
+    lab.htmlFor = id;
+
+    let el;
+    if(type === "textarea"){
+      el = document.createElement("textarea");
+    }else{
+      el = document.createElement("input");
+      el.type = type;
+    }
+    el.id = id;
+    el.placeholder = placeholder;
+    el.value = value ?? "";
+    for(const [k,v] of Object.entries(attrs || {})) el.setAttribute(k,v);
+
+    wrap.appendChild(lab);
+    wrap.appendChild(el);
+    return { wrap, el };
+  }
+
+  function checkboxField({ id, label, checked=false, span="w4" }){
+    const wrap = document.createElement("div");
+    wrap.className = `field ${span}`;
+    const lab = document.createElement("label");
+    lab.textContent = label;
+
+    const el = document.createElement("input");
+    el.type = "checkbox";
+    el.id = id;
+    el.checked = !!checked;
+    el.style.height = "18px";
+    el.style.width = "18px";
+
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.gap = "10px";
+    row.style.alignItems = "center";
+    row.appendChild(el);
+    row.appendChild(lab);
+    wrap.appendChild(document.createElement("div")).appendChild(row);
+    return { wrap, el };
+  }
+
+  function selectField({ id, label, options=[], value="", span="w4" }){
+    const wrap = document.createElement("div");
+    wrap.className = `field ${span}`;
+    const lab = document.createElement("label");
+    lab.textContent = label;
+    lab.htmlFor = id;
+
+    const sel = document.createElement("select");
+    sel.id = id;
+
+    const opt0 = document.createElement("option");
+    opt0.value = "";
+    opt0.textContent = "—";
+    sel.appendChild(opt0);
+
+    for(const o of options){
+      const opt = document.createElement("option");
+      opt.value = o;
+      opt.textContent = o;
+      sel.appendChild(opt);
+    }
+    sel.value = value || "";
+
+    wrap.appendChild(lab);
+    wrap.appendChild(sel);
+    return { wrap, sel };
+  }
+
+  function dividerEl(){
+    const d = document.createElement("div");
+    d.className = "divider";
+    return d;
+  }
+
+  function recordLabel(partner, r, idx){
+    const role = ((r.rolleFrei || r.rolle) || "").trim() || "ohne Rolle";
+    const mak = partner.hasMak ? (r.makNummer || "").trim() : "";
+    const fav = r.favorit ? " ★" : "";
+    const makPart = mak ? ` · MAK ${mak}` : "";
+    return `Reiter ${idx+1} – ${role}${makPart}${fav}`;
+  }
+
+  function normalize(s){ return (s ?? "").toString().toLowerCase().trim(); }
+
+  function recordSearchText(partner, r){
+    const kontaktParts = [];
+    if(Array.isArray(r.kontakte)){
+      for(const k of r.kontakte){
+        kontaktParts.push(
+          k.datum, k.anlass, k.notiz,
+          k.followUpDatum, k.followUpThema,
+          k.followUpErledigt ? "erledigt" : "offen",
+          k.antrag ? "antrag" : "",
+          k.rva ? "rva" : ""
+        );
+      }
+    }
+    return [
+      partner.name,
+      r.name, r.firma, r.email, r.mobil, r.telefon,
+      r.strasse, r.plz, r.ort, r.land,
+      r.rolle, r.rolleFrei,
+      r.makNummer, r.partnerNummer,
+      r.freiesFeld,
+      ...kontaktParts
+    ].map(normalize).join(" | ");
+  }
+
+  function getSearchHits(){
+    const q = normalize(db.ui.q);
+    const hits = [];
+    const partnersToSearch = db.ui.allPartners ? PARTNERS : [getActivePartner()];
+
+    for(const p of partnersToSearch){
+      const ps = getPartnerState(p.key);
+      for(const r of ps.records){
+        if(db.ui.onlyOpen || db.ui.onlyAntrag || db.ui.onlyRva){
+          const openFU = (r.kontakte || []).some(k => {
+            if(!(k.followUpDatum && !k.followUpErledigt)) return false;
+            if(db.ui.onlyAntrag && !k.antrag) return false;
+            if(db.ui.onlyRva && !k.rva) return false;
+            return true;
+          });
+          if(!openFU) continue;
+        }
+
+        if(q){
+          const hay = recordSearchText(p, r);
+          if(!hay.includes(q)) continue;
+        }
+        hits.push({ partner:p, record:r });
+      }
+    }
+    return hits;
+  }
+
+  function monthlyBuckets(){
+    const p = getActivePartner();
+    const ps = getPartnerState(p.key);
+    const y = parseInt($("yearSelect").value,10) || currentYear();
+
+    const buckets = Array.from({length:12}, () => ({
+      prodVoll:0, zielVoll:0,
+      prodBeihilfe:0, zielBeihilfe:0,
+      prodZusatz:0, zielZusatz:0,
+      prodBkv:0, zielBkv:0
+    }));
+
+    for(const r of ps.records){
+      if(yearFromISO(r.datum) !== y) continue;
+
+      const mProdVoll = moneyParse(r.prodVoll)/12;
+      const mZielVoll = moneyParse(r.zielVoll)/12;
+      const mProdBeihilfe = moneyParse(r.prodBeihilfe)/12;
+      const mZielBeihilfe = moneyParse(r.zielBeihilfe)/12;
+      const mProdZusatz = moneyParse(r.prodZusatz)/12;
+      const mZielZusatz = moneyParse(r.zielZusatz)/12;
+      const mProdBkv = moneyParse(r.prodBkv)/12;
+      const mZielBkv = moneyParse(r.zielBkv)/12;
+
+      for(let mi=0; mi<12; mi++){
+        const b = buckets[mi];
+        b.prodVoll += mProdVoll;     b.zielVoll += mZielVoll;
+        b.prodBeihilfe += mProdBeihilfe; b.zielBeihilfe += mZielBeihilfe;
+        b.prodZusatz += mProdZusatz; b.zielZusatz += mZielZusatz;
+        b.prodBkv += mProdBkv;       b.zielBkv += mZielBkv;
+      }
+    }
+    return buckets;
+  }
+
+  function buildYearCsv(){
+    const months = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+    const buckets = monthlyBuckets();
+    let csv = "Monat;Prod Voll;Ziel Voll;Prod Beihilfe;Ziel Beihilfe;Prod Zusatz;Ziel Zusatz;Prod bKV;Ziel bKV;Gesamt Prod;Gesamt Ziel\n";
+    for(let i=0;i<12;i++){
+      const b = buckets[i];
+      const prodGes = b.prodVoll + b.prodBeihilfe + b.prodZusatz + b.prodBkv;
+      const zielGes = b.zielVoll + b.zielBeihilfe + b.zielZusatz + b.zielBkv;
+      csv += [
+        months[i],
+        moneyFmt(b.prodVoll), moneyFmt(b.zielVoll),
+        moneyFmt(b.prodBeihilfe), moneyFmt(b.zielBeihilfe),
+        moneyFmt(b.prodZusatz), moneyFmt(b.zielZusatz),
+        moneyFmt(b.prodBkv), moneyFmt(b.zielBkv),
+        moneyFmt(prodGes), moneyFmt(zielGes)
+      ].join(";") + "\n";
+    }
+    return csv;
+  }
+
+  function renderYearTable(){
+    const buckets = monthlyBuckets();
+    const months = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+    const table = $("yearTable");
+    table.innerHTML = "";
+
+    const thead = document.createElement("thead");
+    const trh = document.createElement("tr");
+    const headers = ["Monat","Prod Voll","Ziel Voll","%","Prod Beihilfe","Ziel Beihilfe","%","Prod Zusatz","Ziel Zusatz","%","Prod bKV","Ziel bKV","%","Gesamt Prod","Gesamt Ziel","%"];
+    for(const h of headers){
+      const th = document.createElement("th");
+      th.textContent = h;
+      trh.appendChild(th);
+    }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    for(let i=0;i<12;i++){
+      const b = buckets[i];
+      const tr = document.createElement("tr");
+      const prodGes = b.prodVoll + b.prodBeihilfe + b.prodZusatz + b.prodBkv;
+      const zielGes = b.zielVoll + b.zielBeihilfe + b.zielZusatz + b.zielBkv;
+      const pct = (p,z)=> z>0 ? Math.round((p/z)*100) : 0;
+      const cells = [
+        months[i],
+        moneyFmt(b.prodVoll), moneyFmt(b.zielVoll), pct(b.prodVoll,b.zielVoll)+"%",
+        moneyFmt(b.prodBeihilfe), moneyFmt(b.zielBeihilfe), pct(b.prodBeihilfe,b.zielBeihilfe)+"%",
+        moneyFmt(b.prodZusatz), moneyFmt(b.zielZusatz), pct(b.prodZusatz,b.zielZusatz)+"%",
+        moneyFmt(b.prodBkv), moneyFmt(b.zielBkv), pct(b.prodBkv,b.zielBkv)+"%",
+        moneyFmt(prodGes), moneyFmt(zielGes), pct(prodGes,zielGes)+"%"
+      ];
+      for(const c of cells){
+        const td = document.createElement("td");
+        td.textContent = c;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+  }
+
+  function getOpenFollowups(){
+    const out = [];
+    const partnersToSearch = db.ui.allPartners ? PARTNERS : [getActivePartner()];
+
+    for(const p of partnersToSearch){
+      const ps = getPartnerState(p.key);
+      for(const r of ps.records){
+        for(const k of (r.kontakte || [])){
+          if(k.followUpDatum && !k.followUpErledigt){
+            if(db.ui.onlyYear){
+              const y = parseInt($("yearSelect").value,10) || currentYear();
+              if(yearFromISO(k.followUpDatum) !== y) continue;
+            }
+            if(db.ui.onlyAntrag && !k.antrag) continue;
+            if(db.ui.onlyRva && !k.rva) continue;
+            out.push({ partner:p, record:r, kontakt:k });
+          }
+        }
+      }
+    }
+    out.sort((a,b)=> String(a.kontakt.followUpDatum).localeCompare(String(b.kontakt.followUpDatum)));
+    return out;
+  }
+
+  function computeAmpel(rec){
+    const ziel = moneyParse(rec.gesamtZiel);
+    const ist = moneyParse(rec.gesamtIst);
+    if(ziel > 0){
+      const pct = ist / ziel;
+      if(pct >= 0.95) return "grün";
+      if(pct >= 0.7) return "gelb";
+      return "rot";
+    }
+    const z = moneyParse(rec.zielVoll)+moneyParse(rec.zielBeihilfe)+moneyParse(rec.zielZusatz)+moneyParse(rec.zielBkv);
+    const p = moneyParse(rec.prodVoll)+moneyParse(rec.prodBeihilfe)+moneyParse(rec.prodZusatz)+moneyParse(rec.prodBkv);
+    if(z > 0){
+      const pct = p / z;
+      if(pct >= 0.95) return "grün";
+      if(pct >= 0.7) return "gelb";
+      return "rot";
+    }
+    return "—";
+  }
+
+  function renderDashboard(){
+    const open = getOpenFollowups();
+    $("openCount").textContent = open.length;
+
+    if(open.length === 0){
+      $("openList").innerHTML = "<span class='small'>— keine offenen Wiedervorlagen</span>";
+    }else{
+      const today = todayISO();
+      const lines = open.slice(0,10).map(o => {
+        const role = ((o.record.rolleFrei || o.record.rolle) || "ohne Rolle").trim();
+        const who = (o.record.name || o.record.firma || "ohne Name").trim();
+        const when = o.kontakt.followUpDatum;
+        const what = o.kontakt.followUpThema || o.kontakt.anlass || "—";
+        const isOverdue = o.kontakt.followUpDatum && o.kontakt.followUpDatum < today;
+
+        const flags = [
+          o.kontakt.antrag ? `<span class="chip antrag">Antrag</span>` : "",
+          o.kontakt.rva ? `<span class="chip rva">RVA</span>` : "",
+          isOverdue ? `<span class="chip overdue">überfällig</span>` : ""
+        ].filter(Boolean).join(" ");
+
+        return `<div style="margin:6px 0 10px 0;">
+          <strong>${escapeHtml(when)}</strong> · <span style="color:var(--pf-main); font-weight:900;">${escapeHtml(o.partner.name)}</span> · ${escapeHtml(role)} · ${escapeHtml(who)}
+          <div class="small" style="margin-top:2px;">${escapeHtml(what)}</div>
+          <div style="margin-top:6px;">${flags || ""}</div>
+        </div>`;
+      }).join("");
+      const more = open.length > 10 ? `<div class="small" style="margin-top:6px;">+ ${open.length-10} weitere …</div>` : "";
+      $("openList").innerHTML = lines + more;
+    }
+
+    const rec = getActiveRecord();
+    $("favText").textContent = rec.favorit ? "Ja" : "Nein";
+    const am = computeAmpel(rec);
+    $("ampelText").textContent = am;
+
+    const chipA = $("chipAmpel");
+    chipA.classList.remove("ok","warn","bad");
+    if(am==="grün") chipA.classList.add("ok");
+    if(am==="gelb") chipA.classList.add("warn");
+    if(am==="rot") chipA.classList.add("bad");
+  }
+
+  function renderPartnerTabs(){
+    const wrap = $("partnerTabs");
+    wrap.innerHTML = "";
+    for(const p of PARTNERS){
+      const el = document.createElement("div");
+      el.className = "tab" + (db.ui.activePartnerKey===p.key ? " active":"");
+      el.textContent = p.name;
+      el.onclick = () => {
+        db.ui.activePartnerKey = p.key;
+        saveDB();
+        renderAll();
+      };
+      wrap.appendChild(el);
+    }
+  }
+
+  function renderRecordSelect(){
+    const partner = getActivePartner();
+    const ps = getPartnerState(partner.key);
+    const sel = $("recordSelect");
+    sel.innerHTML = "";
+    ps.records.forEach((r, idx) => {
+      const opt = document.createElement("option");
+      opt.value = r.id;
+      opt.textContent = recordLabel(partner, r, idx);
+      if(r.id === ps.activeRecordId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.onchange = () => {
+      ps.activeRecordId = sel.value;
+      saveDB();
+      renderAll();
+    };
+  }
+
+  function renderRoleCustomInfo(){
+    const p = getActivePartner();
+    const ps = getPartnerState(p.key);
+    const list = ps.roleCustom || [];
+    $("roleCustomInfo").textContent = list.length ? ("Aktuelle Zusatz-Rollen: " + list.join(", ")) : "Noch keine Zusatz-Rollen gespeichert.";
+  }
+
+  function renderHits(){
+    const hits = getSearchHits();
+    $("hitBadge").textContent = `${hits.length} Treffer`;
+
+    const card = $("hitsCard");
+    card.innerHTML = "";
+    if(hits.length === 0){
+      card.innerHTML = `<div class="small">Keine Treffer.</div>`;
+      return;
+    }
+
+    const tbl = document.createElement("table");
+    const thead = document.createElement("thead");
+    thead.innerHTML = `<tr>
+      <th>Partner</th><th>Reiter</th><th>Name/Firma</th><th>Rolle</th><th>MAK</th><th>Wiedervorlage</th>
+    </tr>`;
+    tbl.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    hits.slice(0,100).forEach(h => {
+      const p = h.partner;
+      const ps = getPartnerState(p.key);
+      const idx = ps.records.findIndex(x => x.id === h.record.id);
+      const role = (h.record.rolleFrei || h.record.rolle || "").trim();
+      const mak = p.hasMak ? (h.record.makNummer || "") : "";
+      const who = (h.record.name || h.record.firma || "—");
+      const next = (h.record.kontakte || []).find(k => {
+        if(!(k.followUpDatum && !k.followUpErledigt)) return false;
+        if(db.ui.onlyAntrag && !k.antrag) return false;
+        if(db.ui.onlyRva && !k.rva) return false;
+        return true;
+      });
+      const wv = next ? `${next.followUpDatum} – ${next.followUpThema || next.anlass || ""}` : "—";
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(p.name)}</td>
+        <td>${idx>=0 ? (idx+1) : "—"}</td>
+        <td>${escapeHtml(who)}</td>
+        <td>${escapeHtml(role)}</td>
+        <td>${escapeHtml(mak)}</td>
+        <td>${escapeHtml(wv)}</td>
+      `;
+      tr.style.cursor = "pointer";
+      tr.onclick = () => {
+        db.ui.activePartnerKey = p.key;
+        ps.activeRecordId = h.record.id;
+        saveDB();
+        renderAll();
+        $("hitsCard").style.display = "none";
+      };
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    card.appendChild(tbl);
+  }
+
+  function wireQuickActions(rec){
+    $("chipFavorite").onclick = () => {
+      rec.favorit = !rec.favorit;
+      touch(rec);
+      renderRecordSelect();
+      renderDashboard();
+    };
+
+    $("btnCopyAddress").onclick = () => {
+      const addr = [rec.firma, rec.strasse, `${rec.plz} ${rec.ort}`.trim()].filter(Boolean).join("\n");
+      navigator.clipboard?.writeText(addr).catch(()=>{});
+      setStatus("Adresse kopiert");
+      setTimeout(()=>setStatus("bereit"),600);
+    };
+    $("btnCopyPhone").onclick = () => {
+      const s = [rec.telefon ? ("Tel: " + rec.telefon) : "", rec.mobil ? ("Mobil: " + rec.mobil) : ""].filter(Boolean).join("\n");
+      navigator.clipboard?.writeText(s).catch(()=>{});
+      setStatus("Telefon kopiert");
+      setTimeout(()=>setStatus("bereit"),600);
+    };
+    $("btnCall").onclick = () => {
+      const num = (rec.mobil || rec.telefon || "").trim();
+      if(!num) return alert("Keine Telefonnummer vorhanden.");
+      window.location.href = `tel:${num.replace(/\s+/g,"")}`;
+    };
+    $("btnMail").onclick = () => {
+      const mail = (rec.email || "").trim();
+      if(!mail) return alert("Keine E-Mail vorhanden.");
+      window.location.href = `mailto:${mail}`;
+    };
+  }
+
+  function renderForm(){
+    const partner = getActivePartner();
+    const ps = getPartnerState(partner.key);
+    const rec = getActiveRecord();
+
+    document.body.setAttribute("data-partner", partner.key);
+    $("activePartnerBadge").textContent = partner.name;
+
+    const form = $("form");
+    form.innerHTML = "";
+
+    const r1 = document.createElement("div"); r1.className = "row";
+    const base = (partner.roleType === "fonds") ? ROLE_DROPDOWN_FONDS : ROLE_DROPDOWN_ACCOUNT;
+    const roleOptions = [...base, ...(ps.roleCustom || [])];
+
+    const fRole = selectField({ id:"rolle", label:"Rolle (Standard)", options: roleOptions, value: rec.rolle || "", span:"w6" });
+    const fRoleFree = inputField({ id:"rolleFrei", label:"Rolle (frei)", value: rec.rolleFrei || "", placeholder:"eigene Rolle eintragen …", span:"w6" });
+    r1.appendChild(fRole.wrap); r1.appendChild(fRoleFree.wrap);
+    fRole.sel.onchange = () => { rec.rolle = fRole.sel.value; touch(rec); renderRecordSelect(); renderDashboard(); };
+    fRoleFree.el.oninput = () => { rec.rolleFrei = fRoleFree.el.value; touch(rec); renderRecordSelect(); renderDashboard(); };
+    form.appendChild(r1);
+
+    const r1b = document.createElement("div"); r1b.className = "row";
+    if(partner.hasMak){
+      const fMak = inputField({ id:"makNummer", label:"MAK-Nummer", value: rec.makNummer || "", placeholder:"MAK …", span:"w6" });
+      r1b.appendChild(fMak.wrap);
+      fMak.el.oninput = () => { rec.makNummer = fMak.el.value; touch(rec); renderRecordSelect(); };
+    }else{
+      const spacer = document.createElement("div"); spacer.className = "field w6";
+      r1b.appendChild(spacer);
+    }
+    const fDatum = inputField({ id:"datum", label:"Datum (für Jahres-/Monatslogik)", type:"date", value: rec.datum || todayISO(), span:"w6" });
+    r1b.appendChild(fDatum.wrap);
+    fDatum.el.onchange = () => { rec.datum = fDatum.el.value; touch(rec); renderYearTable(); renderDashboard(); };
+    form.appendChild(r1b);
+
+    const stammdatenBox = document.createElement("div");
+    stammdatenBox.className = "stammdatenBox";
+    const t = document.createElement("div");
+    t.className = "stammdatenTitle";
+    t.innerHTML = `<div class="tag">Stammdaten</div><div class="small">Name · Firma · E-Mail · Mobil/Telefon · Adresse</div>`;
+    stammdatenBox.appendChild(t);
+
+    const r2 = document.createElement("div"); r2.className = "row";
+    const fName = inputField({ id:"name", label:"Name", value: rec.name || "", placeholder:"Vor- und Nachname", span:"w12" });
+    const fFirma = inputField({ id:"firma", label:"Firma", value: rec.firma || "", placeholder:"Firmenname", span:"w12" });
+    const fEmail = inputField({ id:"email", label:"E-Mail", type:"email", value: rec.email || "", placeholder:"name@firma.de", span:"w12" });
+    r2.appendChild(fName.wrap); r2.appendChild(fFirma.wrap); r2.appendChild(fEmail.wrap);
+    fName.el.oninput = () => { rec.name = fName.el.value; touch(rec); renderRecordSelect(); };
+    fFirma.el.oninput = () => {
+      rec.firma = fFirma.el.value;
+      const filled = applyAddressAutofill(rec);
+      touch(rec);
+      renderRecordSelect();
+      if(filled) renderForm();
+    };
+    fEmail.el.oninput = () => { rec.email = fEmail.el.value; touch(rec); };
+    stammdatenBox.appendChild(r2);
+
+    const r2b = document.createElement("div"); r2b.className = "row";
+    const fMobil = inputField({ id:"mobil", label:"Mobil", type:"tel", value: rec.mobil || "", placeholder:"+49 …", span:"w6" });
+    const fTel = inputField({ id:"telefon", label:"Telefon", type:"tel", value: rec.telefon || "", placeholder:"z. B. 0711 …", span:"w6" });
+    r2b.appendChild(fMobil.wrap); r2b.appendChild(fTel.wrap);
+    fMobil.el.oninput = () => { rec.mobil = fMobil.el.value; touch(rec); };
+    fTel.el.oninput = () => { rec.telefon = fTel.el.value; touch(rec); };
+    stammdatenBox.appendChild(r2b);
+
+    const r2c = document.createElement("div"); r2c.className = "row";
+    const fStr = inputField({ id:"strasse", label:"Straße", value: rec.strasse || "", placeholder:"Straße + Nr.", span:"w6" });
+    const fPlz = inputField({ id:"plz", label:"PLZ", value: rec.plz || "", placeholder:"12345", span:"w2" });
+    const fOrt = inputField({ id:"ort", label:"Ort", value: rec.ort || "", placeholder:"Ort", span:"w4" });
+    r2c.appendChild(fStr.wrap); r2c.appendChild(fPlz.wrap); r2c.appendChild(fOrt.wrap);
+    fStr.el.oninput = () => { rec.strasse = fStr.el.value; touch(rec); };
+    fPlz.el.oninput = () => { rec.plz = fPlz.el.value; touch(rec); };
+    fOrt.el.oninput = () => { rec.ort = fOrt.el.value; touch(rec); };
+    stammdatenBox.appendChild(r2c);
+
+    form.appendChild(stammdatenBox);
+
+    const r3 = document.createElement("div"); r3.className = "row";
+    const fOptin = checkboxField({ id:"optin", label:"Optin (Einwilligung liegt vor)", checked: !!rec.optin, span:"w6" });
+    const fOnline = checkboxField({ id:"onlineAbschluss", label:"Online Abschluss", checked: !!rec.onlineAbschluss, span:"w6" });
+    r3.appendChild(fOptin.wrap); r3.appendChild(fOnline.wrap);
+    fOptin.el.onchange = () => { rec.optin = fOptin.el.checked; touch(rec); };
+    fOnline.el.onchange = () => { rec.onlineAbschluss = fOnline.el.checked; touch(rec); renderDashboard(); };
+    form.appendChild(r3);
+
+    const rFav = document.createElement("div"); rFav.className = "row";
+    const fFav = checkboxField({ id:"favorit", label:"Favorit", checked: !!rec.favorit, span:"w6" });
+    rFav.appendChild(fFav.wrap);
+    const spacer2 = document.createElement("div"); spacer2.className = "field w6";
+    rFav.appendChild(spacer2);
+    fFav.el.onchange = () => { rec.favorit = fFav.el.checked; touch(rec); renderRecordSelect(); renderDashboard(); };
+    form.appendChild(rFav);
+
+    const rFree = document.createElement("div"); rFree.className = "row";
+    const fFree = inputField({ id:"freiesFeld", label:"Freies Feld", type:"textarea", value: rec.freiesFeld || "", placeholder:"Notizen …", span:"w12" });
+    rFree.appendChild(fFree.wrap);
+    fFree.el.oninput = () => { rec.freiesFeld = fFree.el.value; touch(rec); };
+    form.appendChild(rFree);
+
+    form.appendChild(dividerEl());
+    const hY = document.createElement("div"); hY.className = "h2";
+    hY.textContent = "Gesamtproduktion (Jahr) – Ziel & Ist (€)";
+    form.appendChild(hY);
+
+    const mkY = (id,label,val,span="w3") =>
+      inputField({ id, label, value: val || "", placeholder:"€", span, attrs:{ inputmode:"decimal" } });
+
+    const y1 = document.createElement("div"); y1.className = "row";
+    const gZ = mkY("gesamtZiel","Gesamt Ziel",rec.gesamtZiel,"w6");
+    const gI = mkY("gesamtIst","Gesamt Ist",rec.gesamtIst,"w6");
+    y1.appendChild(gZ.wrap); y1.appendChild(gI.wrap);
+    form.appendChild(y1);
+
+    const y2 = document.createElement("div"); y2.className = "row";
+    const vZ = mkY("vollZiel","Voll Ziel",rec.vollZiel);
+    const vI = mkY("vollIst","Voll Ist",rec.vollIst);
+    const bZ = mkY("beihilfeZiel","Beihilfe Ziel",rec.beihilfeZiel);
+    const bI = mkY("beihilfeIst","Beihilfe Ist",rec.beihilfeIst);
+    y2.appendChild(vZ.wrap); y2.appendChild(vI.wrap); y2.appendChild(bZ.wrap); y2.appendChild(bI.wrap);
+    form.appendChild(y2);
+
+    const y3 = document.createElement("div"); y3.className = "row";
+    const zZ = mkY("zusatzZiel","Zusatz Ziel",rec.zusatzZiel);
+    const zI = mkY("zusatzIst","Zusatz Ist",rec.zusatzIst);
+    const pZ = mkY("pflegeZiel","Pflege Ziel",rec.pflegeZiel);
+    const pI = mkY("pflegeIst","Pflege Ist",rec.pflegeIst);
+    y3.appendChild(zZ.wrap); y3.appendChild(zI.wrap); y3.appendChild(pZ.wrap); y3.appendChild(pI.wrap);
+    form.appendChild(y3);
+
+    const y4 = document.createElement("div"); y4.className = "row";
+    const kZ = mkY("bkvZiel","bKV Ziel",rec.bkvZiel);
+    const kI = mkY("bkvIst","bKV Ist",rec.bkvIst);
+    const rZ = mkY("reiseZiel","Reise Ziel",rec.reiseZiel);
+    const rI = mkY("reiseIst","Reise Ist",rec.reiseIst);
+    y4.appendChild(kZ.wrap); y4.appendChild(kI.wrap); y4.appendChild(rZ.wrap); y4.appendChild(rI.wrap);
+    form.appendChild(y4);
+
+    function onYearManual(){ touch(rec); renderDashboard(); }
+    [gZ,gI,vZ,vI,bZ,bI,zZ,zI,pZ,pI,kZ,kI,rZ,rI].forEach(f=>{
+      f.el.oninput = () => { rec[f.el.id] = f.el.value; onYearManual(); };
+    });
+
+    form.appendChild(dividerEl());
+    const hP = document.createElement("div"); hP.className = "h2";
+    hP.textContent = "Produktion & Ziele (Jahreswerte → Monatsübersicht)";
+    form.appendChild(hP);
+
+    const rP = document.createElement("div"); rP.className = "row";
+    const pv = inputField({ id:"prodVoll", label:"Produktion Voll", value: rec.prodVoll || "", placeholder:"€", span:"w3", attrs:{inputmode:"decimal"} });
+    const zv = inputField({ id:"zielVoll", label:"Ziel Voll", value: rec.zielVoll || "", placeholder:"€", span:"w3", attrs:{inputmode:"decimal"} });
+    const pb = inputField({ id:"prodBeihilfe", label:"Produktion Beihilfe", value: rec.prodBeihilfe || "", placeholder:"€", span:"w3", attrs:{inputmode:"decimal"} });
+    const zb = inputField({ id:"zielBeihilfe", label:"Ziel Beihilfe", value: rec.zielBeihilfe || "", placeholder:"€", span:"w3", attrs:{inputmode:"decimal"} });
+    const pz = inputField({ id:"prodZusatz", label:"Produktion Zusatz", value: rec.prodZusatz || "", placeholder:"€", span:"w3", attrs:{inputmode:"decimal"} });
+    const zz = inputField({ id:"zielZusatz", label:"Ziel Zusatz", value: rec.zielZusatz || "", placeholder:"€", span:"w3", attrs:{inputmode:"decimal"} });
+    const pk = inputField({ id:"prodBkv", label:"Produktion bKV", value: rec.prodBkv || "", placeholder:"€", span:"w3", attrs:{inputmode:"decimal"} });
+    const zk = inputField({ id:"zielBkv", label:"Ziel bKV", value: rec.zielBkv || "", placeholder:"€", span:"w3", attrs:{inputmode:"decimal"} });
+    [pv,zv,pb,zb,pz,zz,pk,zk].forEach(x => rP.appendChild(x.wrap));
+    form.appendChild(rP);
+
+    function onMoney(){ touch(rec); renderDashboard(); renderYearTable(); renderRecordSelect(); }
+    pv.el.oninput=()=>{ rec.prodVoll=pv.el.value; onMoney(); };
+    zv.el.oninput=()=>{ rec.zielVoll=zv.el.value; onMoney(); };
+    pb.el.oninput=()=>{ rec.prodBeihilfe=pb.el.value; onMoney(); };
+    zb.el.oninput=()=>{ rec.zielBeihilfe=zb.el.value; onMoney(); };
+    pz.el.oninput=()=>{ rec.prodZusatz=pz.el.value; onMoney(); };
+    zz.el.oninput=()=>{ rec.zielZusatz=zz.el.value; onMoney(); };
+    pk.el.oninput=()=>{ rec.prodBkv=pk.el.value; onMoney(); };
+    zk.el.oninput=()=>{ rec.zielBkv=zk.el.value; onMoney(); };
+
+    form.appendChild(dividerEl());
+    const hK = document.createElement("div"); hK.className = "h2";
+    hK.textContent = "Kontakt 1 und fortlaufend (inkl. Wiedervorlage / Follow-up)";
+    form.appendChild(hK);
+
+    const kWrap = document.createElement("div");
+    (rec.kontakte || []).forEach((k, idx) => {
+      const box = document.createElement("div");
+      box.className = "card";
+      box.style.boxShadow = "none";
+      box.style.borderRadius = "16px";
+      box.style.margin = "10px 0";
+      box.style.padding = "14px";
+
+      const top = document.createElement("div");
+      top.className = "row";
+      const title = document.createElement("div");
+      title.className = "h2";
+      title.style.margin = "0";
+      title.textContent = `Kontakt ${idx+1}`;
+      top.appendChild(title);
+
+      const btns = document.createElement("div");
+      btns.style.marginLeft = "auto";
+      btns.style.display = "flex";
+      btns.style.gap = "8px";
+
+      const btnDel = document.createElement("button");
+      btnDel.className = "danger ghost no-print";
+      btnDel.textContent = "Kontakt löschen";
+      btnDel.disabled = rec.kontakte.length <= 1;
+      btnDel.onclick = () => {
+        rec.kontakte = rec.kontakte.filter(x => x.id !== k.id);
+        touch(rec);
+        renderAll();
+      };
+      btns.appendChild(btnDel);
+      top.appendChild(btns);
+      box.appendChild(top);
+
+      const rK1 = document.createElement("div"); rK1.className = "row";
+      const kd = inputField({ id:`k_${k.id}_datum`, label:"Kontakt-Datum", type:"date", value: k.datum || "", span:"w4" });
+      const ka = inputField({ id:`k_${k.id}_anlass`, label:"Anlass", value: k.anlass || "", placeholder:"z. B. Jahresgespräch", span:"w4" });
+      const kn = inputField({ id:`k_${k.id}_notiz`, label:"Notiz", value: k.notiz || "", placeholder:"Kurznotiz …", span:"w4" });
+      rK1.appendChild(kd.wrap); rK1.appendChild(ka.wrap); rK1.appendChild(kn.wrap);
+      box.appendChild(rK1);
+
+      const rK2 = document.createElement("div"); rK2.className = "row";
+      const fuD = inputField({ id:`k_${k.id}_fud`, label:"Wiedervorlage (Datum)", type:"date", value: k.followUpDatum || "", span:"w3" });
+      const fuT = inputField({ id:`k_${k.id}_fut`, label:"Wiedervorlage (Thema)", value: k.followUpThema || "", placeholder:"Thema / ToDo …", span:"w5" });
+      const fuE = checkboxField({ id:`k_${k.id}_fue`, label:"Wiedervorlage erledigt", checked: !!k.followUpErledigt, span:"w2" });
+      const kAntrag = checkboxField({ id:`k_${k.id}_antrag`, label:"Antrag", checked: !!k.antrag, span:"w1" });
+      const kRva = checkboxField({ id:`k_${k.id}_rva`, label:"RVA", checked: !!k.rva, span:"w1" });
+
+      rK2.appendChild(fuD.wrap);
+      rK2.appendChild(fuT.wrap);
+      rK2.appendChild(fuE.wrap);
+      rK2.appendChild(kAntrag.wrap);
+      rK2.appendChild(kRva.wrap);
+      box.appendChild(rK2);
+
+      kd.el.onchange = () => { k.datum = kd.el.value; touch(rec); renderDashboard(); };
+      ka.el.oninput  = () => { k.anlass = ka.el.value; touch(rec); renderDashboard(); };
+      kn.el.oninput  = () => { k.notiz  = kn.el.value; touch(rec); renderDashboard(); };
+
+      fuD.el.onchange = () => { k.followUpDatum = fuD.el.value; touch(rec); renderDashboard(); renderHits(); };
+      fuT.el.oninput  = () => { k.followUpThema = fuT.el.value; touch(rec); renderDashboard(); renderHits(); };
+      fuE.el.onchange = () => { k.followUpErledigt = fuE.el.checked; touch(rec); renderDashboard(); renderHits(); };
+      kAntrag.el.onchange = () => { k.antrag = kAntrag.el.checked; touch(rec); renderDashboard(); renderHits(); };
+      kRva.el.onchange = () => { k.rva = kRva.el.checked; touch(rec); renderDashboard(); renderHits(); };
+
+      kWrap.appendChild(box);
+    });
+
+    const addK = document.createElement("button");
+    addK.className = "ghost no-print";
+    addK.textContent = "+ Kontakt hinzufügen";
+    addK.onclick = () => {
+      rec.kontakte.push({
+        id: uid(),
+        datum: todayISO(),
+        anlass:"",
+        notiz:"",
+        followUpDatum:"",
+        followUpThema:"",
+        followUpErledigt:false,
+        antrag:false,
+        rva:false
+      });
+      touch(rec);
+      renderAll();
+    };
+    form.appendChild(kWrap);
+    form.appendChild(addK);
+
+    if(ps.customFields.length){
+      form.appendChild(dividerEl());
+      const hc = document.createElement("div"); hc.className = "h2";
+      hc.textContent = "Zusatzfelder (Custom)";
+      form.appendChild(hc);
+
+      const rc = document.createElement("div"); rc.className = "row";
+      for(const cf of ps.customFields){
+        const id = "cf_" + cf.id;
+        let f;
+        if(cf.type === "checkbox"){
+          f = checkboxField({ id, label: cf.label, checked: !!rec.custom[cf.id], span:"w3" });
+          f.el.onchange = () => { rec.custom[cf.id] = f.el.checked; touch(rec); };
+        }else if(cf.type === "textarea"){
+          f = inputField({ id, label: cf.label, type:"textarea", value: rec.custom[cf.id] || "", span:"w12" });
+          f.el.oninput = () => { rec.custom[cf.id] = f.el.value; touch(rec); };
+        }else{
+          f = inputField({ id, label: cf.label, value: rec.custom[cf.id] || "", span:"w4" });
+          f.el.oninput = () => { rec.custom[cf.id] = f.el.value; touch(rec); };
+        }
+        rc.appendChild(f.wrap);
+      }
+      form.appendChild(rc);
+    }
+
+    wireQuickActions(rec);
+  }
+
+  function newRecord(){
+    const p = getActivePartner();
+    const ps = getPartnerState(p.key);
+    const r = baseRecord(p);
+    ps.records.push(r);
+    ps.activeRecordId = r.id;
+    saveDB();
+    renderAll();
+  }
+
+  function deleteRecord(){
+    const p = getActivePartner();
+    const ps = getPartnerState(p.key);
+    if(ps.records.length <= 1) return alert("Mindestens ein Reiter muss bestehen.");
+    const r = getActiveRecord();
+    if(!confirm("Diesen Reiter wirklich löschen?")) return;
+    ps.records = ps.records.filter(x => x.id !== r.id);
+    ps.activeRecordId = ps.records[0].id;
+    saveDB();
+    renderAll();
+  }
+
+  function addCustomField(){
+    const p = getActivePartner();
+    const ps = getPartnerState(p.key);
+    const label = prompt("Name des neuen Feldes?");
+    if(!label) return;
+    const type = prompt("Typ: text | textarea | checkbox", "text") || "text";
+    const t = ["text","textarea","checkbox"].includes(type) ? type : "text";
+
+    ps.customFields.push({ id: uid(), label, type:t });
+    saveDB();
+    renderAll();
+  }
+
+  function deleteCustomField(){
+    const p = getActivePartner();
+    const ps = getPartnerState(p.key);
+    if(ps.customFields.length === 0) return alert("Keine Custom-Felder vorhanden.");
+    const names = ps.customFields.map((f,i)=>`${i+1}: ${f.label} (${f.type})`).join("\n");
+    const idx = prompt("Welches Feld löschen? Nummer eingeben:\n\n" + names);
+    if(!idx) return;
+    const n = parseInt(idx,10);
+    if(!Number.isFinite(n) || n<1 || n>ps.customFields.length) return alert("Ungültige Nummer.");
+    const f = ps.customFields[n-1];
+    if(!confirm(`Feld "${f.label}" wirklich löschen?`)) return;
+
+    ps.customFields.splice(n-1,1);
+    for(const r of ps.records){
+      if(r.custom) delete r.custom[f.id];
+    }
+    saveDB();
+    renderAll();
+  }
+
+  function exportDB(){
+    const data = localStorage.getItem(STORAGE_KEY);
+    if(!data){
+      alert("Keine Daten zum Export vorhanden.");
+      return;
+    }
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "vertriebspartner_backup.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  async function importDB(file){
+    const text = await file.text();
+    const parsed = safeJSONParse(text, null);
+    if(!parsed || !parsed.partners) return alert("Import fehlgeschlagen: ungültige Datei.");
+    db = parsed;
+    saveDB();
+    renderAll();
+    alert("Import erfolgreich.");
+  }
+
+  function addRoleCustom(){
+    const p = getActivePartner();
+    const ps = getPartnerState(p.key);
+    const val = ($("roleNewInput").value || "").trim();
+    if(!val) return;
+    if(ps.roleCustom.includes(val)) return;
+    ps.roleCustom.push(val);
+    $("roleNewInput").value = "";
+    saveDB();
+    renderAll();
+  }
+
+  function focusById(id){
+    const el = document.getElementById(id);
+    if(el){ el.scrollIntoView({ behavior:"smooth", block:"center" }); el.focus({preventScroll:true}); }
+  }
+
+  function renderYearSelect(){
+    const sel = $("yearSelect");
+    sel.innerHTML = "";
+    const yNow = currentYear();
+    const years = [];
+    for(let y=yNow-3; y<=yNow+2; y++) years.push(y);
+    const prefer = db.ui.year || yNow;
+    for(const y of years){
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = String(y);
+      if(y === prefer) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    sel.onchange = () => {
+      db.ui.year = parseInt(sel.value,10) || yNow;
+      saveDB();
+      renderYearTable();
+      renderDashboard();
+    };
+  }
+
+  function renderAll(){
+    const partner = getActivePartner();
+    document.body.setAttribute("data-partner", partner.key);
+
+    renderPartnerTabs();
+    renderRecordSelect();
+    renderRoleCustomInfo();
+    renderYearSelect();
+
+    $("q").value = db.ui.q || "";
+    $("chkAllPartners").checked = !!db.ui.allPartners;
+    $("chkOnlyOpen").checked = !!db.ui.onlyOpen;
+    $("chkOnlyYear").checked = !!db.ui.onlyYear;
+    $("chkOnlyAntrag").checked = !!db.ui.onlyAntrag;
+    $("chkOnlyRva").checked = !!db.ui.onlyRva;
+
+    renderYearTable();
+    renderDashboard();
+    renderHits();
+    renderForm();
+  }
+
+  $("btnSaveTop").onclick = () => { saveDB(); setStatus("gespeichert"); setTimeout(()=>setStatus("bereit"),700); };
+  $("btnPrintTop").onclick = () => window.print();
+  $("btnAddCustomFieldTop").onclick = addCustomField;
+  $("btnDeleteFieldTop").onclick = deleteCustomField;
+  $("btnNewRecord").onclick = newRecord;
+  $("btnDeleteRecord").onclick = deleteRecord;
+
+  $("btnExport").addEventListener("click", exportDB);
+  $("importFile").addEventListener("change", (e) => {
+    const f = e.target.files?.[0];
+    if(f) importDB(f);
+    e.target.value = "";
+  });
+
+  $("btnAddRole").onclick = addRoleCustom;
+
+  $("q").addEventListener("input", () => {
+    db.ui.q = $("q").value;
+    saveDB();
+    renderHits();
+  });
+  $("btnClearQ").onclick = () => {
+    db.ui.q = "";
+    $("q").value = "";
+    saveDB();
+    renderHits();
+  };
+
+  $("chkAllPartners").onchange = () => { db.ui.allPartners = $("chkAllPartners").checked; saveDB(); renderHits(); renderDashboard(); };
+  $("chkOnlyOpen").onchange = () => { db.ui.onlyOpen = $("chkOnlyOpen").checked; saveDB(); renderHits(); renderDashboard(); };
+  $("chkOnlyYear").onchange = () => { db.ui.onlyYear = $("chkOnlyYear").checked; saveDB(); renderHits(); renderDashboard(); };
+  $("chkOnlyAntrag").onchange = () => { db.ui.onlyAntrag = $("chkOnlyAntrag").checked; saveDB(); renderHits(); renderDashboard(); };
+  $("chkOnlyRva").onchange = () => { db.ui.onlyRva = $("chkOnlyRva").checked; saveDB(); renderHits(); renderDashboard(); };
+
+  $("btnToggleHits").onclick = () => {
+    const c = $("hitsCard");
+    c.style.display = (c.style.display === "none" || !c.style.display) ? "block" : "none";
+  };
+
+  $("btnFocusFollowUpsTop").onclick = () => {
+    const el = document.querySelector('[id*="_fud"]');
+    if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
+  };
+  $("btnFocusVollTop").onclick = () => focusById("vollIst");
+  $("btnFocusBeihilfeTop").onclick = () => focusById("beihilfeIst");
+  $("btnFocusZusatzTop").onclick = () => focusById("zusatzIst");
+  $("btnFocusBkvTop").onclick = () => focusById("bkvIst");
+
+  $("btnYearCsv").addEventListener("click", () => {
+    const blob = new Blob([buildYearCsv()], { type:"text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    const partner = getActivePartner();
+    const y = parseInt($("yearSelect").value,10) || currentYear();
+    a.download = `jahresauswertung_${partner.name.replaceAll(" ","_")}_${y}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $("btnYearPrint").addEventListener("click", () => window.print());
+
+  loadDB();
+  setStatus("bereit");
+  renderAll();
+})();
+</script>
+</body>
+</html>
